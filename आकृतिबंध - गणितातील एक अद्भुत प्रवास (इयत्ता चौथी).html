@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#312e81">
+<title>"आकृतिबंध" 'गणितातील एक अद्भुत प्रवास' · इयत्ता चौथी</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --royal: #312e81;
+    --indigo: #4f46e5;
+    --teal: #0d9488;
+    --amber: #f59e0b;
+    --ink: #0f172a;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background: #eef2ff;
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(79, 70, 229, 0.12) 0%, transparent 36%),
+      radial-gradient(circle at 90% 18%, rgba(13, 148, 136, 0.12) 0%, transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.10) 0%, transparent 40%);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Hero Header */
+  .hero-header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 42%, #0f766e 100%);
+    border-radius: 0 0 36px 36px;
+    box-shadow: 0 14px 36px rgba(49, 46, 129, 0.30);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .float-shape {
+    position: absolute;
+    opacity: 0.16;
+    color: #ffffff;
+    pointer-events: none;
+    user-select: none;
+    font-weight: 800;
+    animation: floatY 6.5s ease-in-out infinite;
+  }
+  .fs1 { top: 10px; left: 5%; font-size: 44px; animation-delay: 0s; }
+  .fs2 { top: 16px; right: 15%; font-size: 40px; animation-delay: 1.4s; }
+  .fs3 { bottom: 10px; left: 46%; font-size: 32px; animation-delay: 2.2s; }
+  .fs4 { bottom: 12px; right: 6%; font-size: 36px; animation-delay: 0.8s; }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(10deg); }
+  }
+
+  /* Navigation Tabs */
+  .nav-tab {
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.08);
+  }
+  .nav-tab:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+  }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.32);
+    transform: translateY(-2px);
+  }
+
+  /* Category Filter Pills */
+  .cat-pill {
+    transition: all 0.18s ease;
+  }
+  .cat-pill.active {
+    background: linear-gradient(135deg, #312e81, #0f766e);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(49, 46, 129, 0.28);
+  }
+
+  /* Concept Cards */
+  .concept-card {
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .concept-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  }
+  .concept-card.popped {
+    animation: cardPop 0.35s ease;
+    border-color: #4338ca;
+  }
+  @keyframes cardPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+    100% { transform: scale(1); }
+  }
+
+  /* Pattern Tokens */
+  .pat-token {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 8px 14px;
+    min-width: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(20px, 4.5vw, 32px);
+    font-weight: 800;
+    box-shadow: 0 5px 12px rgba(49, 46, 129, 0.10);
+    border: 2px solid #c7d2fe;
+    color: #1e1b4b;
+  }
+
+  .pat-token.missing {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #78350f;
+    border-color: #d97706;
+    animation: pulseMissing 1.3s ease-in-out infinite;
+  }
+
+  @keyframes pulseMissing {
+    0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32); }
+    50% { transform: scale(1.09); box-shadow: 0 8px 22px rgba(245, 158, 11, 0.55); }
+  }
+
+  /* Answer Buttons */
+  .ans-btn {
+    transition: all 0.16s ease;
+    box-shadow: 0 5px 0 #cbd5e1;
+  }
+  .ans-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #6366f1;
+    background: #eef2ff;
+    box-shadow: 0 7px 0 #a5b4fc;
+  }
+  .ans-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #a5b4fc;
+  }
+  .ans-btn.correct {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+    border-color: #0f766e !important;
+    box-shadow: 0 5px 0 #115e59 !important;
+  }
+  .ans-btn.wrong {
+    background: #f97316 !important;
+    color: #ffffff !important;
+    border-color: #ea580c !important;
+    box-shadow: 0 5px 0 #c2410c !important;
+  }
+
+  /* Tab Panels */
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.28s ease;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Unlocked Badge */
+  .badge-item.unlocked {
+    background: linear-gradient(135deg, #fef9c3, #fef08a);
+    border-color: #f59e0b;
+    color: #92400e;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+  }
+</style>
+</head>
+<body class="pb-12">
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Hero Header -->
+<header class="hero-header text-white px-5 pt-7 pb-11">
+  <span class="float-shape fs1">⬡</span>
+  <span class="float-shape fs2">▲</span>
+  <span class="float-shape fs3">■</span>
+  <span class="float-shape fs4">●</span>
+
+  <div class="max-w-4xl mx-auto relative z-10">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 bg-amber-300 text-amber-950 font-extrabold text-sm px-3.5 py-1 rounded-full shadow mb-2">
+          🎒 इयत्ता चौथी
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow">
+          🎨 "आकृतिबंध"
+        </h1>
+        <p class="text-lg sm:text-2xl font-bold text-amber-200 mt-1 drop-shadow-sm">
+          'गणितातील एक अद्भुत प्रवास'
+        </p>
+      </div>
+      <button id="soundToggle" title="आवाज चालू / बंद करा" aria-label="आवाज चालू किंवा बंद करा"
+        class="w-14 h-14 rounded-2xl bg-white/20 hover:bg-white/30 border-2 border-white/40 flex items-center justify-center text-2xl transition active:scale-95 shrink-0 backdrop-blur-sm">
+        🔊
+      </button>
+    </div>
+
+    <!-- Creator & School Credit -->
+    <div class="mt-4 inline-flex flex-col bg-white/15 backdrop-blur-md border border-white/30 rounded-2xl px-4 py-2.5 text-sm sm:text-base leading-snug">
+      <span class="font-extrabold text-white">निर्मिती:- संतोष यशवंत मोहिते</span>
+      <span class="font-semibold text-indigo-100">बालभवन विद्यामंदिर मौंदे, ता. वैभववाडी, जि. सिंधुदुर्ग</span>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 -mt-5 relative z-20 space-y-5">
+
+  <!-- Collapsible Learning Outcome Card -->
+  <section class="bg-white rounded-3xl shadow-md border-2 border-indigo-100 overflow-hidden">
+    <button id="outcomeToggle" class="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-indigo-50/60 transition">
+      <span class="font-extrabold text-indigo-900 text-base sm:text-lg flex items-center gap-2">
+        🎯 अध्ययन निष्पत्ती व क्षमता (इ. ४ थी · पाठ १४: आकृतिबंध)
+      </span>
+      <span id="outcomeArrow" class="text-indigo-700 font-bold text-xl transition-transform">▼</span>
+    </button>
+    <div id="outcomeBody" class="px-5 pb-4 text-slate-700 text-sm sm:text-base leading-relaxed border-t border-indigo-100 pt-3 bg-indigo-50/40">
+      त्रिमितीय आकारांमधील आकृतिबंध, टाइलिंग (फरश्यांची मांडणी), संख्यांचे प्रकार (मोजसंख्या, त्रिकोणी, सम, विषम), पाढ्यांच्या एकक स्थानावरील अंकांचे नियम, आकारांचे स्थानक्रम आणि अक्षर शैली (AB, ABB, DEFG, HGED) ओळखतो व त्यांचा विस्तार करतो.
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" aria-label="मुख्य विभाग">
+    <button class="nav-tab active bg-white border-2 border-indigo-100 rounded-2xl py-3 px-2 font-extrabold text-slate-700 text-sm sm:text-base flex flex-col items-center gap-1" data-tab="learn">
+      <span class="text-2xl">📚</span>
+      <span>पाठ्यपुस्तक नमुने</span>
+    </button>
+    <button class="nav-tab bg-white border-2 border-amber-100 rounded-2xl py-3 px-2 font-extrabold text-slate-700 text-sm sm:text-base flex flex-col items-center gap-1" data-tab="quiz">
+      <span class="text-2xl">🧩</span>
+      <span>चला, सोडवूया!</span>
+    </button>
+    <button class="nav-tab bg-white border-2 border-teal-100 rounded-2xl py-3 px-2 font-extrabold text-slate-700 text-sm sm:text-base flex flex-col items-center gap-1" data-tab="progress">
+      <span class="text-2xl">🏆</span>
+      <span>माझी प्रगती</span>
+    </button>
+    <button class="nav-tab bg-white border-2 border-purple-100 rounded-2xl py-3 px-2 font-extrabold text-slate-700 text-sm sm:text-base flex flex-col items-center gap-1" data-tab="parents">
+      <span class="text-2xl">👨‍👩‍👧</span>
+      <span>कृती व टिप्स</span>
+    </button>
+  </nav>
+
+  <!-- SECTION 1: पाठ्यपुस्तकातील नमुने (पान ११० ते ११९) -->
+  <section id="tab-learn" class="tab-panel active space-y-4">
+    <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-indigo-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">📚 पाठ्यपुस्तकातील नमुने (पान ११० ते ११९)</h2>
+        <span class="text-xs sm:text-sm font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">नियम पाहण्यासाठी कार्डावर टॅप करा</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- 3D Patterns -->
+        <div class="concept-card bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 sm:col-span-2" onclick="toggleRule(this)">
+          <div class="flex flex-wrap gap-2 text-xl sm:text-2xl mb-2">
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🍍 अननस</span>
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🍯 मधाचे पोळे</span>
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🪜 पायऱ्यांची विहीर</span>
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🏮 आकाश कंदील</span>
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🃏 पत्त्यांचा बंगला</span>
+            <span class="bg-white px-3 py-1 rounded-xl border border-amber-200">🦚 मोरपीस</span>
+          </div>
+          <h3 class="font-extrabold text-amber-900 text-base">१. त्रिमितीय आकारांमधील आकृतिबंध (पान ११०)</h3>
+          <p class="rule-detail hidden text-xs sm:text-sm text-amber-950 mt-2 pt-2 border-t border-amber-300 font-bold">
+            💡 नियम: निसर्ग व वास्तुकलेमध्ये त्रिमितीय (3D) आकारांची विशिष्ट पुनरावृत्ती होते. मधाच्या पोळ्यात षटकोनांची (⬡) रचना असते.
+          </p>
+        </div>
+
+        <!-- Tiling -->
+        <div class="concept-card bg-teal-50 border-2 border-teal-200 rounded-2xl p-4" onclick="toggleRule(this)">
+          <div class="text-2xl sm:text-3xl tracking-widest mb-2">⬡ ⬡ ⬡ · △ ▽ △ · ■ ■</div>
+          <h3 class="font-extrabold text-teal-900 text-base">२. टाइलिंग / फरश्यांची मांडणी (पान ११३-११४)</h3>
+          <p class="text-sm text-teal-800 font-semibold mt-1">त्रिकोण, चौरस, षटकोन व माशाच्या खवल्यांसारखी नक्षी</p>
+          <p class="rule-detail hidden text-xs sm:text-sm text-teal-950 mt-2 pt-2 border-t border-teal-300 font-bold">
+            💡 नियम: फरश्या अशा जोडतात की त्यात <strong>रिकामी जागा राहत नाही</strong> आणि आकार <strong>एकमेकांवर चढत नाहीत</strong>.
+          </p>
+        </div>
+
+        <!-- Design / Nakshi -->
+        <div class="concept-card bg-rose-50 border-2 border-rose-200 rounded-2xl p-4" onclick="toggleRule(this)">
+          <div class="text-2xl sm:text-3xl tracking-widest mb-2">🪷 🍃 🪷 🍃 · 🎨</div>
+          <h3 class="font-extrabold text-rose-900 text-base">३. नक्षी व ठसेकाम (पान १११-११२)</h3>
+          <p class="text-sm text-rose-800 font-semibold mt-1">आईच्या साडीचा पदर, भिंतीवरील नक्षी व भेंडीचे ठसे</p>
+          <p class="rule-detail hidden text-xs sm:text-sm text-rose-950 mt-2 pt-2 border-t border-rose-300 font-bold">
+            💡 नियम: भौमितिक आकार, फुले-पाने आणि भाज्यांचे ठसे रंगांत बुडवून विस्तारित नक्षी तयार करता येते.
+          </p>
+        </div>
+
+        <!-- Number Patterns -->
+        <div class="concept-card bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 sm:col-span-2" onclick="toggleRule(this)">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-extrabold text-indigo-900 mb-2">
+            <div class="bg-white px-3 py-2 rounded-xl border border-indigo-200">मोजसंख्या: १, २, ३, ४, ५...</div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-indigo-200">त्रिकोणी संख्या: १, ३, ६, १०, १५...</div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-indigo-200">सम संख्या: २, ४, ६, ८, १०...</div>
+            <div class="bg-white px-3 py-2 rounded-xl border border-indigo-200">विषम संख्या: १, ३, ५, ७, ९...</div>
+          </div>
+          <h3 class="font-extrabold text-indigo-900 text-base">४. संख्यांचे आकृतिबंध (पान ११५-११६)</h3>
+          <p class="rule-detail hidden text-xs sm:text-sm text-indigo-950 mt-2 pt-2 border-t border-indigo-300 font-bold">
+            💡 नियम: त्रिकोणी संख्यांमध्ये वाढ अनुक्रमे +२, +३, +४, +५ अशी होते. सम संख्यांच्या एकक स्थानी ०, २, ४, ६, ८ तर विषम संख्यांच्या एकक स्थानी १, ३, ५, ७, ९ हे अंक असतात.
+          </p>
+        </div>
+
+        <!-- Unit Digits of Tables -->
+        <div class="concept-card bg-sky-50 border-2 border-sky-200 rounded-2xl p-4" onclick="toggleRule(this)">
+          <div class="space-y-1 text-xs sm:text-sm font-extrabold text-sky-900 mb-2">
+            <div>२ चा पाढा: २, ४, ६, ८, ० ...</div>
+            <div>४ चा पाढा: ४, ८, २, ६, ० ...</div>
+            <div>८ चा पाढा: ८, ६, ४, २, ० ...</div>
+            <div>३ चा पाढा: ३, ६, ९, २, ५, ८, १, ४, ७, ०</div>
+            <div>७ चा पाढा: ७, ४, १, ८, ५, २, ९, ६, ३, ०</div>
+          </div>
+          <h3 class="font-extrabold text-sky-900 text-base">५. पाढ्यांचे एकक अंक (पान ११५-११६)</h3>
+          <p class="rule-detail hidden text-xs sm:text-sm text-sky-950 mt-2 pt-2 border-t border-sky-300 font-bold">
+            💡 नियम: प्रत्येक पाढ्यातील एकक स्थानाचे अंक एका ठराविक क्रमाने पुन्हा-पुन्हा येतात!
+          </p>
+        </div>
+
+        <!-- Position Patterns -->
+        <div class="concept-card bg-purple-50 border-2 border-purple-200 rounded-2xl p-4" onclick="toggleRule(this)">
+          <div class="flex flex-wrap gap-1.5 text-xs sm:text-sm font-extrabold text-purple-900 mb-2">
+            <span class="bg-white px-2 py-1 rounded-lg border border-purple-200">१: ■ घन</span>
+            <span class="bg-white px-2 py-1 rounded-lg border border-purple-200">२: 🛢️ दंडगोल</span>
+            <span class="bg-white px-2 py-1 rounded-lg border border-purple-200">३: ▲ शंकू</span>
+            <span class="bg-white px-2 py-1 rounded-lg border border-purple-200">४: ▭ चौरस</span>
+            <span class="bg-white px-2 py-1 rounded-lg border border-purple-200">५: ● वर्तुळ</span>
+          </div>
+          <h3 class="font-extrabold text-purple-900 text-base">६. आकार व स्थानक्रम (पान ११८)</h3>
+          <p class="rule-detail hidden text-xs sm:text-sm text-purple-950 mt-2 pt-2 border-t border-purple-300 font-bold">
+            💡 नियम: ५ आकारानंतर क्रम पुन्हा सुरू होतो! त्यामुळे चौरस: ४, ९, १४, १९... | वर्तुळ: ५, १०, १५, २०... | शंकू: ३, ८, १३, १८...
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 text-center">
+        <button onclick="switchTab('quiz')" class="bg-gradient-to-r from-indigo-700 to-teal-600 hover:from-indigo-800 hover:to-teal-700 text-white font-extrabold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg transition active:scale-95">
+          🧩 चला, आता ३६ प्रश्न सोडवूया! ➜
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: चला, सोडवूया! (36 Unique Non-Repeating Questions) -->
+  <section id="tab-quiz" class="tab-panel space-y-4">
+    <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🧩 चला, सोडवूया!</h2>
+        <div class="flex items-center gap-2">
+          <span id="streakBadge" class="hidden bg-orange-100 text-orange-800 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full">
+            🔥 सलग ० बरोबर!
+          </span>
+          <span id="qCounter" class="bg-indigo-100 text-indigo-800 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full">
+            प्रश्न १ / ३६
+          </span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap gap-2 mb-5" id="categoryBar">
+        <button class="cat-pill active text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-indigo-200 bg-indigo-50 text-indigo-900" data-cat="all">
+          ✨ सर्व प्रश्न (३६)
+        </button>
+        <button class="cat-pill text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-teal-200 bg-teal-50 text-teal-900" data-cat="3d">
+          ⬡ ३D व टाइलिंग
+        </button>
+        <button class="cat-pill text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-sky-200 bg-sky-50 text-sky-900" data-cat="numbers">
+          🔢 संख्या व पाढे
+        </button>
+        <button class="cat-pill text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-purple-200 bg-purple-50 text-purple-900" data-cat="positions">
+          📍 आकार व स्थानक्रम
+        </button>
+        <button class="cat-pill text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-amber-200 bg-amber-50 text-amber-900" data-cat="growing">
+          🔄 वाढते व फिरणारे
+        </button>
+      </div>
+
+      <!-- Active Quiz Body -->
+      <div id="quizBody">
+        <p id="questionText" class="text-lg sm:text-xl font-extrabold text-slate-800 mb-4 leading-snug"></p>
+        <div id="patternBox" class="bg-gradient-to-b from-indigo-50 to-teal-50/70 border-2 border-dashed border-indigo-300 rounded-3xl p-5 flex flex-wrap justify-center items-center gap-2.5 sm:gap-3 min-h-[106px] mb-5"></div>
+        <div id="answersBox" class="grid grid-cols-2 gap-3"></div>
+        <div id="feedbackBox" class="hidden mt-4 p-4 rounded-2xl font-bold text-base leading-relaxed" aria-live="polite"></div>
+        <button id="nextBtn" class="hidden mt-4 w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-lg py-3.5 rounded-2xl shadow-lg transition active:scale-95">
+          पुढचा प्रश्न ➜
+        </button>
+      </div>
+
+      <!-- Round Complete Celebration Card -->
+      <div id="completeCard" class="hidden text-center py-7 px-4 bg-gradient-to-b from-yellow-50 to-white border-2 border-amber-300 rounded-3xl">
+        <div class="text-6xl mb-2 animate-bounce">🏆</div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-800">शाब्बास! ही फेरी पूर्ण झाली!</h3>
+        <p id="completeMsg" class="text-slate-700 font-semibold mt-2 text-base"></p>
+        <div class="flex flex-wrap justify-center gap-3 mt-5">
+          <button id="replayCatBtn" class="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold px-6 py-3 rounded-2xl shadow transition active:scale-95">
+            🔄 पुन्हा खेळा
+          </button>
+          <button id="allCatBtn" class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-3 rounded-2xl shadow transition active:scale-95">
+            ✨ सर्व प्रश्न खेळा
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: माझी प्रगती -->
+  <section id="tab-progress" class="tab-panel space-y-4">
+    <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-teal-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-teal-900">🏆 माझी प्रगती</h2>
+        <span id="scoreBadge" class="bg-amber-100 text-amber-900 font-extrabold text-lg px-4 py-1.5 rounded-2xl border border-amber-300">
+          ० गुण
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center mb-5">
+        <div class="bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-3">
+          <div id="statSolved" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">०</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">सोडवलेले प्रश्न</div>
+        </div>
+        <div class="bg-teal-50 border-2 border-teal-100 rounded-2xl p-3">
+          <div id="statAccuracy" class="text-2xl sm:text-3xl font-extrabold text-teal-700">०%</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">अचूकता</div>
+        </div>
+        <div class="bg-orange-50 border-2 border-orange-100 rounded-2xl p-3">
+          <div id="statBestStreak" class="text-2xl sm:text-3xl font-extrabold text-orange-600">०</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">🔥 सलग बरोबर</div>
+        </div>
+      </div>
+
+      <div class="mb-2 flex items-center justify-between">
+        <span class="font-bold text-slate-700 text-sm">तुमचे तारे</span>
+        <span id="starsDisplay" class="text-2xl tracking-widest">☆☆☆☆☆</span>
+      </div>
+      <div class="h-4 bg-slate-200 rounded-full overflow-hidden mb-6">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-600 via-teal-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+      </div>
+
+      <h3 class="font-extrabold text-slate-800 text-lg mb-3">🎖️ मिळवलेली पदके (Badges)</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="badge1" class="badge-item border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 text-slate-500 font-bold">
+          <span class="text-3xl">🌱</span>
+          <div>
+            <div class="text-base">सुरुवात वीर</div>
+            <div class="text-xs font-semibold">३ बरोबर उत्तरे द्या</div>
+          </div>
+        </div>
+        <div id="badge2" class="badge-item border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 text-slate-500 font-bold">
+          <span class="text-3xl">⬡</span>
+          <div>
+            <div class="text-base">टाइलिंग तज्ज्ञ</div>
+            <div class="text-xs font-semibold">८ बरोबर उत्तरे द्या</div>
+          </div>
+        </div>
+        <div id="badge3" class="badge-item border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 text-slate-500 font-bold">
+          <span class="text-3xl">🔎</span>
+          <div>
+            <div class="text-base">संख्या शोधक</div>
+            <div class="text-xs font-semibold">१५ बरोबर उत्तरे द्या</div>
+          </div>
+        </div>
+        <div id="badge4" class="badge-item border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 text-slate-500 font-bold">
+          <span class="text-3xl">👑</span>
+          <div>
+            <div class="text-base">गणित चॅम्पियन</div>
+            <div class="text-xs font-semibold">२५ बरोबर उत्तरे द्या</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: कृती व टिप्स -->
+  <section id="tab-parents" class="tab-panel space-y-4">
+    <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-purple-100 space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-purple-900">👨‍👩‍👧 पालक व शिक्षकांसाठी कृती</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-3xl mb-1.5">🍯 🍍 🦚</div>
+          <h3 class="font-extrabold text-amber-900 mb-1">परिसरातील ३D नमुने</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            मुलांना अननस, मधाचे पोळे, मोरपीस, आकाश कंदील व इमारतींच्या फरश्यांवरील आकृतिबंध दाखवून त्यांच्यातील नियमांवर चर्चा करा.
+          </p>
+        </div>
+        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4">
+          <div class="text-3xl mb-1.5">🎨 ⬡ △</div>
+          <h3 class="font-extrabold text-teal-900 mb-1">भेंडीचे ठसे व टाइलिंग</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            भेंडीचे काप रंगात बुडवून वहित सुंदर नक्षी तयार करा आणि रिकामी जागा न ठेवता त्रिकोण, चौरस व षटकोनांची टाइलिंग मांडणी करून घ्या.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="max-w-4xl mx-auto px-4 mt-8 text-center text-sm text-slate-600 leading-relaxed">
+  <div class="bg-white/85 rounded-2xl py-4 px-5 border border-indigo-100 shadow-sm">
+    <p class="font-extrabold text-indigo-950 text-base">"आकृतिबंध" — 'गणितातील एक अद्भुत प्रवास' · इयत्ता चौथी</p>
+    <p class="font-bold text-slate-700 mt-1">निर्मिती:- संतोष यशवंत मोहिते</p>
+    <p class="font-semibold text-slate-500">बालभवन विद्यामंदिर मौंदे, ता. वैभववाडी, जि. सिंधुदुर्ग</p>
+  </div>
+</footer>
+
+<script>
+// Marathi Numerals Helper
+const toMarathi = n => String(n).replace(/[0-9]/g, d => "०१२३४५६७८९"[d]);
+
+// Web Audio API Sound Effects
+let soundOn = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, type, dur, delay = 0, vol = 0.13) {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + dur);
+  } catch (e) {}
+}
+
+const playPop = () => playTone(480, 'sine', 0.08, 0, 0.08);
+const playCorrect = () => {
+  playTone(523.25, 'sine', 0.14, 0, 0.14);
+  playTone(659.25, 'sine', 0.16, 0.09, 0.14);
+  playTone(783.99, 'sine', 0.25, 0.18, 0.16);
+};
+const playWrong = () => {
+  playTone(255, 'triangle', 0.16, 0, 0.12);
+  playTone(195, 'triangle', 0.22, 0.13, 0.12);
+};
+const playFanfare = () => {
+  playTone(523.25, 'sine', 0.15, 0, 0.14);
+  playTone(659.25, 'sine', 0.15, 0.12, 0.14);
+  playTone(783.99, 'sine', 0.15, 0.24, 0.14);
+  playTone(1046.5, 'sine', 0.42, 0.36, 0.18);
+};
+
+document.getElementById('soundToggle').addEventListener('click', () => {
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) playPop();
+});
+
+// Canvas Confetti Celebration
+const confettiCanvas = document.getElementById('confettiCanvas');
+const ctx = confettiCanvas.getContext('2d');
+let particles = [];
+let animId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function burstConfetti(count = 50) {
+  const colors = ['#312e81', '#4f46e5', '#0d9488', '#f59e0b', '#f43f5e', '#facc15'];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: window.innerWidth / 2 + (Math.random() - 0.5) * 190,
+      y: window.innerHeight * 0.42,
+      vx: (Math.random() - 0.5) * 13,
+      vy: -Math.random() * 11 - 4,
+      size: Math.random() * 8 + 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 10,
+      life: 1
+    });
+  }
+  if (!animId) tickConfetti();
+}
+
+function tickConfetti() {
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  particles.forEach((p, idx) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.32;
+    p.rot += p.vr;
+    p.life -= 0.014;
+    if (p.life <= 0) {
+      particles.splice(idx, 1);
+      return;
+    }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rot * Math.PI) / 180);
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+    ctx.restore();
+  });
+  if (particles.length > 0) {
+    animId = requestAnimationFrame(tickConfetti);
+  } else {
+    animId = null;
+    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+}
+
+// Learning Outcome Toggle
+document.getElementById('outcomeToggle').addEventListener('click', () => {
+  const body = document.getElementById('outcomeBody');
+  const arrow = document.getElementById('outcomeArrow');
+  const isHidden = body.classList.toggle('hidden');
+  arrow.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+  playPop();
+});
+
+// Concept Card Toggle
+function toggleRule(el) {
+  const detail = el.querySelector('.rule-detail');
+  if (detail) detail.classList.toggle('hidden');
+  el.classList.remove('popped');
+  void el.offsetWidth;
+  el.classList.add('popped');
+  playPop();
+}
+
+// Tab Navigation
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+  });
+  playPop();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// 36 Unique Grade 4 Questions (Chapter 14: pages 110-119)
+const allQuestions = [
+  // Category: 3d (३D व टाइलिंग) - 9 questions
+  { cat: '3d', q: "मधाच्या पोळ्यात कोणत्या भौमितिक आकाराचा आकृतिबंध असतो?", p: ["🍯", "मधाचे पोळे", "❓"], a: ["षटकोन (⬡)", "वर्तुळ (●)", "पंचकोन (⬠)", "त्रिकोण (▲)"], c: 0, rule: "मधाच्या पोळ्यात सर्व कप्पे षटकोनी (६ बाजू असलेले) असतात." },
+  { cat: '3d', q: "खालीलपैकी कोणते त्रिमितीय आकृतिबंधाचे उदाहरण आहे?", p: ["🍍", "🪜", "🦚", "❓"], a: ["फक्त रेषा", "आकाश कंदील", "एक ठिपका", "कोरा कागद"], c: 1, rule: "अननस, मधाचे पोळे, पायऱ्यांची विहीर, आकाश कंदील, पत्त्यांचा बंगला व मोरपीस ही त्रिमितीय उदाहरणे आहेत." },
+  { cat: '3d', q: "टाइलिंग (फरश्यांची मांडणी) करताना कोणता नियम पाळतात?", p: ["टाइलिंग", "नियम", "❓"], a: ["रिकामी जागा ठेवतात", "आकार एकमेकांवर चढतात", "रिकामी जागा राहत नाही व एकमेकांवर चढत नाहीत", "फक्त गोल वापरतात"], c: 2, rule: "योग्य टाइलिंगमध्ये फरश्या एकमेकांना घट्ट जोडल्या जातात, जागा रिकामी राहत नाही व एकमेकांवर चढत नाहीत." },
+  { cat: '3d', q: "जयपूर येथील कशामध्ये पायऱ्यांचा सुंदर त्रिमितीय आकृतिबंध दिसतो?", p: ["जयपूर", "वास्तुकला", "❓"], a: ["तलाव", "मशीद", "डोंगर", "पायऱ्यांची विहीर"], c: 3, rule: "जयपूर येथील पायऱ्यांच्या विहिरीमध्ये सममित व त्रिमितीय पायऱ्यांचा आकृतिबंध दिसतो." },
+  { cat: '3d', q: "खालीलपैकी कोणत्या एकाच आकाराने रिकामी जागा न ठेवता टाइलिंग करता येते?", p: ["⬡", "■", "▲", "❓"], a: ["यापैकी सर्व (त्रिकोण, चौरस, षटकोन)", "फक्त वर्तुळ", "फक्त अंडाकृती", "फक्त रेषा"], c: 0, rule: "त्रिकोण, चौरस आणि षटकोन हे तिन्ही आकार रिकामी जागा न ठेवता पूर्णपणे जुळतात." },
+  { cat: '3d', q: "पाठ्यपुस्तकात ठशांची सुंदर नक्षी तयार करण्यासाठी कशाचे काप वापरण्यास सांगितले आहे?", p: ["🎨", "ठसेकाम", "❓"], a: ["दगडाचे", "भेंडीचे", "काचेचे", "लोखंडाचे"], c: 1, rule: "भेंडीचे काप रंगात बुडवून कागदावर सुंदर नक्षी तयार करता येते." },
+  { cat: '3d', q: "कोणत्या प्राण्याच्या पिसामध्ये निसर्गनिर्मित सुंदर आकृतिबंध असतो?", p: ["निसर्ग", "नक्षी", "❓"], a: ["कावळा", "बगळा", "मोरपीस", "चिमणी"], c: 2, rule: "मोरपिसामध्ये डोळ्यासारखा रंगीत व विशिष्ट आकृतिबंध असतो." },
+  { cat: '3d', q: "आईच्या साडीच्या पदरावर व भिंतींवर कशाची नक्षी पाहायला मिळते?", p: ["🪷", "🍃", "❓"], a: ["फक्त संख्या", "फक्त बेरीज", "फक्त वजाबाकी", "भौमितिक आकार व फुले-पाने"], c: 3, rule: "साडीच्या पदरावर व भिंतींवर कमळ, फुले-पाने व भौमितिक आकारांची नक्षी असते." },
+  { cat: '3d', q: "पत्त्यांचा बंगला हा कोणत्या प्रकारचा आकृतिबंध आहे?", p: ["🃏", "पत्त्यांचा बंगला", "❓"], a: ["त्रिमितीय आकृतिबंध", "फक्त एकच संख्या", "उतरता पाढा", "अक्षरमालिका"], c: 0, rule: "पत्त्यांचा बंगला उभा, लांबी-रुंदी-उंची असलेला त्रिमितीय आकृतिबंध आहे." },
+
+  // Category: numbers (संख्या व पाढे) - 11 questions
+  { cat: 'numbers', q: "त्रिकोणी संख्यांचा आकृतिबंध पूर्ण करा.", p: ["१", "३", "६", "१०", "❓"], a: ["१२", "१५", "१४", "१८"], c: 1, rule: "त्रिकोणी संख्यांमध्ये वाढ अनुक्रमे +२, +३, +४, +५ अशी होते: १० + ५ = १५." },
+  { cat: 'numbers', q: "२ च्या पाढ्यातील एकक स्थानाच्या अंकांचा क्रम पूर्ण करा.", p: ["२", "४", "६", "८", "०", "२", "❓"], a: ["५", "६", "४", "८"], c: 2, rule: "२ च्या पाढ्यात एकक स्थानी २, ४, ६, ८, ० हा क्रम पुन्हा-पुन्हा येतो." },
+  { cat: 'numbers', q: "४ च्या पाढ्यातील एकक स्थानाचे अंक कोणते आहेत?", p: ["४", "८", "२", "६", "❓"], a: ["२", "४", "८", "०"], c: 3, rule: "४ च्या पाढ्यात एकक स्थानी ४, ८, २, ६, ० हा क्रम येतो." },
+  { cat: 'numbers', q: "८ च्या पाढ्यातील एकक स्थानाच्या अंकांचा क्रम पूर्ण करा.", p: ["८", "६", "४", "२", "❓"], a: ["०", "८", "५", "३"], c: 0, rule: "८ च्या पाढ्यात एकक स्थानी ८, ६, ४, २, ० असा उतरता क्रम येतो." },
+  { cat: 'numbers', q: "३ च्या पाढ्यातील एकक स्थानाचा पुढचा अंक शोधा.", p: ["३", "६", "९", "२", "५", "❓"], a: ["७", "८", "१", "४"], c: 1, rule: "३, ६, ९, १२(२), १५(५), १८(८) — म्हणून एकक अंक ८ येईल." },
+  { cat: 'numbers', q: "७ च्या पाढ्यातील एकक स्थानाचा पुढचा अंक ओळखा.", p: ["७", "४", "१", "८", "५", "❓"], a: ["९", "६", "२", "३"], c: 2, rule: "७, १४(४), २१(१), २८(८), ३५(५), ४२(२) — म्हणून एकक अंक २ येईल." },
+  { cat: 'numbers', q: "३, ५, ७, ९, ११, १३ ही कोणती संख्यामालिका आहे?", p: ["३", "५", "७", "९", "११"], a: ["सम संख्या", "वर्ग संख्या", "मोजसंख्या", "विषम संख्या"], c: 3, rule: "एकक स्थानी १, ३, ५, ७, ९ असल्याने या सर्व विषम संख्या आहेत." },
+  { cat: 'numbers', q: "४, ८, १२, १६, २०, २४ ही कोणती संख्यामालिका आहे?", p: ["४", "८", "१२", "१६", "२०"], a: ["सम संख्या", "विषम संख्या", "त्रिकोणी संख्या", "मूळ संख्या"], c: 0, rule: "प्रत्येक संख्येच्या एकक स्थानी २, ४, ६, ८, ० असल्याने या सम संख्या आहेत." },
+  { cat: 'numbers', q: "३, १३, २३, ३३, ४३ ही कोणती संख्यामालिका आहे?", p: ["३", "१३", "२३", "३३", "४३"], a: ["सम संख्या", "विषम संख्या", "पाढ्याची संख्या", "यापैकी नाही"], c: 1, rule: "सर्व संख्यांच्या एकक स्थानी ३ आहे, त्यामुळे या विषम संख्या आहेत." },
+  { cat: 'numbers', q: "१०, २२, ३४, ४६, ५८ ही कोणती संख्यामालिका आहे?", p: ["१०", "२२", "३४", "४६", "५८"], a: ["विषम संख्या", "त्रिकोणी संख्या", "सम संख्या", "यापैकी नाही"], c: 2, rule: "एकक स्थानी ०, २, ४, ६, ८ असल्याने या सर्व सम संख्या आहेत." },
+  { cat: 'numbers', q: "मोजसंख्यांचा आकृतिबंध पूर्ण करा.", p: ["१", "२", "३", "४", "❓"], a: ["६", "७", "४", "५"], c: 3, rule: "मोजसंख्या १, २, ३, ४, ५... अशा क्रमाने वाढतात." },
+
+  // Category: positions (आकार व स्थानक्रम) - 8 questions
+  { cat: 'positions', q: "क्रम: १=घन, २=दंडगोल, ३=शंकू, ४=चौरस, ५=वर्तुळ (पुन्हा येतात). चौरसाचा स्थानक्रम पूर्ण करा.", p: ["४", "९", "१४", "❓"], a: ["१९", "१८", "२०", "१६"], c: 0, rule: "दर ५ स्थानांनी चौरस पुन्हा येतो: ४, ९, १४, १९ (+५)." },
+  { cat: 'positions', q: "त्याच क्रमात वर्तुळाचा स्थानक्रम (५, १०, १५...) पूर्ण करा.", p: ["५", "१०", "१५", "२०", "❓"], a: ["२२", "२५", "३०", "२४"], c: 1, rule: "वर्तुळ दर ५ व्या स्थानी येते: ५, १०, १५, २०, २५ (+५)." },
+  { cat: 'positions', q: "शंकू ३, ८, १३ व्या स्थानी येतो. पुढचे स्थान कोणते?", p: ["३", "८", "१३", "❓"], a: ["१५", "१७", "१८", "२०"], c: 2, rule: "शंकूच्या स्थानात ५ ची वाढ होते: १३ + ५ = १८." },
+  { cat: 'positions', q: "१ ते १० मध्ये दंडगोल २ व ७ व्या स्थानी येतो. पुढचे स्थान?", p: ["२", "७", "❓"], a: ["१०", "११", "१४", "१२"], c: 3, rule: "दंडगोल दर ५ व्या स्थानी येतो: ७ + ५ = १२." },
+  { cat: 'positions', q: "A, B, C, D, E, F, G, H वापरून 'DEFG' नंतर उलट 'HGED' कोणता क्रम दाखवतो?", p: ["H", "G", "E", "D"], a: ["अक्षरांचा उतरता क्रम", "फक्त सम संख्या", "त्रिकोणी संख्या", "यापैकी नाही"], c: 0, rule: "H, G, E, D हे अक्षरमालेतील उलटे म्हणजेच उतरते स्थान दाखवते." },
+  { cat: 'positions', q: "जर A=वर्तुळ, B=शंकू असेल तर 'ABB' चा क्रम कोणता?", p: ["A", "B", "B"], a: ["वर्तुळ, वर्तुळ, शंकू", "वर्तुळ, शंकू, शंकू", "शंकू, वर्तुळ, शंकू", "फक्त शंकू"], c: 1, rule: "A म्हणजे वर्तुळ आणि BB म्हणजे दोन शंकू." },
+  { cat: 'positions', q: "१=घन, २=दंडगोल, ३=शंकू, ४=चौरस, ५=वर्तुळ. ६ व्या स्थानी कोणता आकार येईल?", p: ["१", "२", "३", "४", "५", "६:❓"], a: ["दंडगोल", "शंकू", "घन", "चौरस"], c: 2, rule: "५ आकारानंतर ६ व्या स्थानी पुन्हा पहिला आकार म्हणजेच घन येतो." },
+  { cat: 'positions', q: "सम स्थाने (२, ४, ६, ८, १०) पाहिल्यास ८ व्या स्थानी कोणता आकार येईल?", p: ["२:दंडगोल", "४:चौरस", "६:घन", "८:❓"], a: ["वर्तुळ", "चौरस", "दंडगोल", "शंकू"], c: 3, rule: "६=घन, ७=दंडगोल, म्हणून ८ व्या स्थानी शंकू येईल." },
+
+  // Category: growing (वाढते व फिरणारे) - 8 questions
+  { cat: 'growing', q: "वाढत्या बाजूंचा क्रम पूर्ण करा: त्रिकोण(३), चौकोन(४), पंचकोन(५), पुढे काय?", p: ["△ (३)", "□ (४)", "⬠ (५)", "❓"], a: ["षटकोन (६)", "वर्तुळ (०)", "रेषा (१)", "बिंदू"], c: 0, rule: "दरवेळी एका बाजूने वाढ होते: ३, ४, ५, म्हणून पुढे ६ बाजूंचा षटकोन!" },
+  { cat: 'growing', q: "अर्धवर्तुळ उलटे-सुलटे फिरतात: ◡, ◠, ◡, ◠, पुढे काय?", p: ["◡", "◠", "◡", "◠", "❓"], a: ["◠", "◡", "●", "▲"], c: 1, rule: "उलटे आणि सुलटे अर्धवर्तुळ आलटून-पालटून येतात." },
+  { cat: 'growing', q: "चौरसाच्या आत-आत वाढणारे चौरस: १, २, ३, पुढे किती चौरस?", p: ["१ चौरस", "२ चौरस", "३ चौरस", "❓"], a: ["१ चौरस", "२ चौरस", "४ चौरस", "५ चौरस"], c: 2, rule: "प्रत्येक पुढील आकृतीत आत १ चौरस वाढतो: १, २, ३, म्हणून ४ चौरस." },
+  { cat: 'growing', q: "चौरसातील निळा त्रिकोण फिरणे: वर → उजवे → खाली → पुढे काय?", p: ["वर", "उजवे", "खाली", "❓"], a: ["वर", "उजवे", "खाली", "डावे"], c: 3, rule: "निळा भाग घड्याळाच्या काट्याच्या दिशेने फिरतो: वर → उजवे → खाली → डावे." },
+  { cat: 'growing', q: "कोनांचा/रेषांचा वाढता क्रम: २ रेषा (कोन), ३ रेषा (त्रिकोण), ४ रेषा (चौकोन), पुढे?", p: ["∠", "△", "□", "❓"], a: ["पंचकोन (५ रेषा)", "वर्तुळ", "बिंदू", "१ रेषा"], c: 0, rule: "दरवेळी १ रेषा वाढत आहे: २, ३, ४, म्हणून पुढे ५ रेषांचा पंचकोन." },
+  { cat: 'growing', q: "ठिपक्यांचा त्रिकोणी वाढता क्रम: १, ३, ६, १० नंतर पुढे कोणती संख्या?", p: ["•", "•••", "६ ठिपके", "१० ठिपके", "❓"], a: ["१२", "१५", "१३", "१४"], c: 1, rule: "वाढ अनुक्रमे +२, +३, +४, +५ अशी आहे. १० + ५ = १५." },
+  { cat: 'growing', q: "जर एक त्रिकोण वर, दुसरा खाली, तिसरा वर असेल तर चौथा कसा असेल?", p: ["▲", "▼", "▲", "❓"], a: ["▲", "▶", "▼", "◀"], c: 2, rule: "वर आणि खाली त्रिकोण आलटून-पालटून येतात." },
+  { cat: 'growing', q: "वर्तुळांच्या संख्येची वाढ: २, ४, ६, ८ नंतर किती वर्तुळे येतील?", p: ["●●", "●●●●", "६", "८", "❓"], a: ["९", "११", "१२", "१०"], c: 3, rule: "हा सम संख्यांचा वाढता क्रम आहे (+२): ८ + २ = १०." }
+];
+
+// Quiz State
+let currentCat = 'all';
+let queue = [];
+let currentQ = null;
+let answered = false;
+
+let score = 0;
+let solvedCount = 0;
+let correctCount = 0;
+let streak = 0;
+let bestStreak = 0;
+
+function shuffle(arr) {
+  const c = arr.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+
+function startCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.cat === cat);
+  });
+  const pool = cat === 'all' ? allQuestions : allQuestions.filter(q => q.cat === cat);
+  queue = shuffle(pool);
+  loadNextQuestion();
+}
+
+function loadNextQuestion() {
+  const quizBody = document.getElementById('quizBody');
+  const completeCard = document.getElementById('completeCard');
+  const poolSize = currentCat === 'all' ? allQuestions.length : allQuestions.filter(q => q.cat === currentCat).length;
+
+  if (queue.length === 0) {
+    quizBody.classList.add('hidden');
+    completeCard.classList.remove('hidden');
+    document.getElementById('qCounter').textContent = `पूर्ण! ${toMarathi(poolSize)} / ${toMarathi(poolSize)}`;
+    document.getElementById('completeMsg').textContent =
+      `तुम्ही या विभागातील सर्व ${toMarathi(poolSize)} वेगवेगळे प्रश्न पूर्ण केले आहेत! एकूण गुण: ${toMarathi(score)}.`;
+    playFanfare();
+    burstConfetti(95);
+    return;
+  }
+
+  quizBody.classList.remove('hidden');
+  completeCard.classList.add('hidden');
+  answered = false;
+
+  currentQ = queue.shift();
+  const qNum = poolSize - queue.length;
+  document.getElementById('qCounter').textContent = `प्रश्न ${toMarathi(qNum)} / ${toMarathi(poolSize)}`;
+  document.getElementById('questionText').textContent = currentQ.q;
+
+  document.getElementById('patternBox').innerHTML = currentQ.p.map(tok => {
+    const isMissing = tok === '❓';
+    return `<span class="pat-token${isMissing ? ' missing' : ''}">${tok}</span>`;
+  }).join('');
+
+  const ansBox = document.getElementById('answersBox');
+  ansBox.innerHTML = currentQ.a.map((opt, idx) => `
+    <button class="ans-btn bg-slate-50 border-2 border-slate-200 rounded-2xl py-4 px-3 text-lg sm:text-xl font-extrabold text-slate-800" data-idx="${idx}">${opt}</button>
+  `).join('');
+
+  ansBox.querySelectorAll('.ans-btn').forEach(btn => {
+    btn.addEventListener('click', () => checkAnswer(+btn.dataset.idx, btn));
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'hidden mt-4 p-4 rounded-2xl font-bold text-base leading-relaxed';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+
+function checkAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  solvedCount++;
+
+  const allBtns = document.querySelectorAll('#answersBox .ans-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedbackBox');
+  if (idx === currentQ.c) {
+    score += 10;
+    correctCount++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    btn.classList.add('correct');
+    fb.className = 'mt-4 p-4 rounded-2xl font-bold text-base leading-relaxed bg-teal-50 text-teal-900 border-2 border-teal-300';
+    fb.innerHTML = `🎉 शाब्बास! तुमचे उत्तर अगदी बरोबर आहे. (+१० गुण)<span class="block text-sm text-teal-800 mt-1">💡 नियम: ${currentQ.rule}</span>`;
+    playCorrect();
+    burstConfetti(48);
+  } else {
+    streak = 0;
+    btn.classList.add('wrong');
+    allBtns[currentQ.c].classList.add('correct');
+    fb.className = 'mt-4 p-4 rounded-2xl font-bold text-base leading-relaxed bg-orange-50 text-orange-900 border-2 border-orange-300';
+    fb.innerHTML = `छान प्रयत्न! योग्य उत्तर <strong>${currentQ.a[currentQ.c]}</strong> आहे.<span class="block text-sm text-orange-800 mt-1">💡 नियम: ${currentQ.rule}</span>`;
+    playWrong();
+  }
+
+  document.getElementById('nextBtn').classList.remove('hidden');
+  updateProgressUI();
+}
+
+function updateProgressUI() {
+  document.getElementById('scoreBadge').textContent = `${toMarathi(score)} गुण`;
+  document.getElementById('statSolved').textContent = toMarathi(solvedCount);
+  const acc = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+  document.getElementById('statAccuracy').textContent = `${toMarathi(acc)}%`;
+  document.getElementById('statBestStreak').textContent = toMarathi(bestStreak);
+
+  const sb = document.getElementById('streakBadge');
+  if (streak >= 2) {
+    sb.textContent = `🔥 सलग ${toMarathi(streak)} बरोबर!`;
+    sb.classList.remove('hidden');
+  } else {
+    sb.classList.add('hidden');
+  }
+
+  const stars = Math.min(5, Math.floor(correctCount / 5));
+  document.getElementById('starsDisplay').textContent = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+
+  const pct = Math.min(100, Math.round((correctCount / 25) * 100));
+  document.getElementById('progressBar').style.width = `${pct}%`;
+
+  document.getElementById('badge1').classList.toggle('unlocked', correctCount >= 3);
+  document.getElementById('badge2').classList.toggle('unlocked', correctCount >= 8);
+  document.getElementById('badge3').classList.toggle('unlocked', correctCount >= 15);
+  document.getElementById('badge4').classList.toggle('unlocked', correctCount >= 25);
+}
+
+// Event Listeners
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    playPop();
+    startCategory(pill.dataset.cat);
+  });
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  playPop();
+  loadNextQuestion();
+});
+
+document.getElementById('replayCatBtn').addEventListener('click', () => {
+  playPop();
+  startCategory(currentCat);
+});
+
+document.getElementById('allCatBtn').addEventListener('click', () => {
+  playPop();
+  startCategory('all');
+});
+
+// Initialize App
+startCategory('all');
+updateProgressUI();
+</script>
+</body>
+</html>
